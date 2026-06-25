@@ -135,16 +135,24 @@
   const carouselTrack = document.getElementById("carousel-track");
   const cards = document.querySelectorAll(".preparacion__card");
 
-  function getCardMetrics() {
-    if (!cards.length) return { blockWidth: 0, gap: 0, count: 0, totalDistance: 0 };
+  function getCenterOffsetForCard(index) {
+    const card = cards[index];
+    const cardLeft = card.offsetLeft;
+    const cardWidth = card.offsetWidth;
+    const viewportWidth = window.innerWidth;
+    return cardLeft + cardWidth / 2 - viewportWidth / 2;
+  }
 
-    const cardRect = cards[0].getBoundingClientRect();
-    const blockWidth = cardRect.width;
-    const gap = parseFloat(getComputedStyle(carouselTrack).gap) || 0;
-    const count = cards.length;
-    const totalDistance = (blockWidth + gap) * (count - 1);
+  function getCarouselMetrics() {
+    if (!cards.length) {
+      return { startOffset: 0, totalDistance: 0 };
+    }
 
-    return { blockWidth, gap, count, totalDistance };
+    const startOffset = getCenterOffsetForCard(0);
+    const endOffset = getCenterOffsetForCard(cards.length - 1);
+    const totalDistance = endOffset - startOffset;
+
+    return { startOffset, endOffset, totalDistance };
   }
 
   function setupPreparacionPin() {
@@ -156,9 +164,10 @@
       return;
     }
 
-    const { totalDistance } = getCardMetrics();
-    // Altura extra = viewport + distancia horizontal a recorrer (1:1)
+    const { startOffset, totalDistance } = getCarouselMetrics();
+
     preparacionPin.style.height = `${window.innerHeight + totalDistance}px`;
+    preparacionPin.dataset.startOffset = String(startOffset);
     preparacionPin.dataset.totalDistance = String(totalDistance);
   }
 
@@ -166,10 +175,12 @@
     if (!preparacionPin || !carouselTrack || isMobile() || prefersReducedMotion) return;
 
     const pinTop = preparacionPin.offsetTop;
-    const totalDistance = Number(preparacionPin.dataset.totalDistance) || getCardMetrics().totalDistance;
+    const startOffset = Number(preparacionPin.dataset.startOffset) || getCarouselMetrics().startOffset;
+    const totalDistance = Number(preparacionPin.dataset.totalDistance) || getCarouselMetrics().totalDistance;
     const progress = scrollProgress(pinTop, pinTop + totalDistance, scrollY);
 
-    carouselTrack.style.transform = `translate3d(${-progress * totalDistance}px, 0, 0)`;
+    const translateX = -(startOffset + progress * totalDistance);
+    carouselTrack.style.transform = `translate3d(${translateX}px, 0, 0)`;
   }
 
   /* ==========================================================

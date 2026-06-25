@@ -1,6 +1,6 @@
 /* ============================================================
    CÚSPIDES — Landing (Hero · Nosotros · Preparación)
-   Diseño base: 1440px × 1145px por sección
+   Diseño base: 1440px × 1000px por sección
    ============================================================ */
 
 :root {
@@ -14,20 +14,21 @@
   --font-bricolage: "Bricolage Grotesque", sans-serif;
   --font-fustat: "Fustat", sans-serif;
 
-  /* Altura de sección a 1440px → 1145px */
-  --section-height: clamp(36rem, 79.514vw, 71.5625rem);
+  /* Altura de sección a 1440px → 1000px */
+  --section-height: clamp(31.25rem, 69.444vw, 62.5rem);
 
-  /* Tipografía fluida: valor pt del diseño → vw a 1440px */
-  --text-hero-title: clamp(2.75rem, 7.708vw, 6.9375rem);   /* 111pt */
-  --text-hero-sub:   clamp(1rem, 1.875vw, 1.6875rem);      /* 27pt */
-  --text-nav:        clamp(0.65rem, 0.9vw, 0.875rem);
-  --text-nosotros:   clamp(1.375rem, 3.056vw, 2.75rem);    /* 44pt */
-  --text-prep-label: clamp(0.875rem, 1.806vw, 1.625rem);   /* 26pt */
-  --text-prep-title: clamp(2rem, 4.861vw, 4.375rem);       /* 70pt */
-  --text-prep-intro: clamp(1rem, 1.667vw, 1.5rem);         /* 24pt */
-  --text-card-num:   clamp(3.5rem, 9.514vw, 8.5625rem);    /* 137pt */
-  --text-card-title: clamp(1.75rem, 3.472vw, 3.125rem);    /* 50pt */
-  --text-card-desc:  clamp(1rem, 1.736vw, 1.5625rem);     /* 25pt */
+  /* Tipografía fluida: px del diseño → vw a 1440px */
+  --text-hero-title: clamp(2.75rem, 10.278vw, 9.25rem);    /* 148px */
+  --text-hero-sub:   clamp(1.125rem, 2.5vw, 2.25rem);      /* 36px */
+  --text-nav:        clamp(0.875rem, 1.667vw, 1.5rem);     /* 24px */
+  --text-hero-cta:   clamp(0.875rem, 1.736vw, 1.5625rem);  /* 25px */
+  --text-nosotros:   clamp(1.375rem, 4.097vw, 3.6875rem);  /* 59px */
+  --text-prep-label: clamp(1rem, 2.431vw, 2.1875rem);      /* 35px */
+  --text-prep-title: clamp(2rem, 6.458vw, 5.8125rem);     /* 93px */
+  --text-prep-intro: clamp(1rem, 2.222vw, 2rem);          /* 32px */
+  --text-card-num:   clamp(3.5rem, 12.708vw, 11.4375rem); /* 183px */
+  --text-card-title: clamp(1.75rem, 4.653vw, 4.1875rem); /* 67px */
+  --text-card-desc:  clamp(1rem, 2.292vw, 2.0625rem);     /* 33px */
 
   /* Grilla */
   --grid-size: clamp(2rem, 3.333vw, 3rem);
@@ -66,13 +67,21 @@ a {
 
 /* ---------- Textura de grilla difuminada (Nosotros + Preparación) ---------- */
 .grid-section {
+  position: relative;
   background-color: var(--color-bg);
+  isolation: isolate;
+}
+
+.grid-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
-
-  /* Máscara: visible al centro, difuminada hacia bordes */
   -webkit-mask-image:
     radial-gradient(ellipse 85% 70% at 50% 45%, #000 25%, transparent 78%),
     linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
@@ -83,16 +92,21 @@ a {
   mask-composite: intersect;
 }
 
+.grid-section > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* ============================================================
    SECCIÓN 1 — HERO
    ============================================================ */
 .hero {
   position: relative;
-  min-height: max(var(--section-height), 100svh);
+  height: var(--section-height);
+  min-height: var(--section-height);
   overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
 }
 
 /* Header */
@@ -101,7 +115,7 @@ a {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -159,11 +173,15 @@ a {
   background: var(--color-text);
 }
 
-/* Capas parallax */
+/* Capas parallax — ancladas abajo, no suben hasta el título */
 .hero__visual {
   position: absolute;
-  inset: 0;
-  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(22rem, 48vw, 34rem);
+  z-index: 1;
+  pointer-events: none;
 }
 
 .hero__layer {
@@ -176,11 +194,11 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center bottom;
 }
 
 .hero__layer--back  { z-index: 0; }
-.hero__layer--front { z-index: 1; }
+.hero__layer--front { z-index: 2; }
 
 /* Degradado inferior → funde con Nosotros */
 .hero__fade {
@@ -188,8 +206,8 @@ a {
   left: 0;
   right: 0;
   bottom: 0;
-  height: clamp(8rem, 22vw, 18rem);
-  z-index: 2;
+  height: clamp(6rem, 18vw, 14rem);
+  z-index: 3;
   background: linear-gradient(
     to bottom,
     rgba(249, 247, 245, 0) 0%,
@@ -199,18 +217,24 @@ a {
   pointer-events: none;
 }
 
-/* Contenido hero */
+/* Textos en zona superior — por encima de la montaña */
 .hero__content {
   position: relative;
-  z-index: 10;
+  z-index: 20;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  padding: clamp(6rem, 14vw, 10rem) var(--page-padding) clamp(4rem, 10vw, 8rem);
+  padding: clamp(5.5rem, 11vw, 7.5rem) var(--page-padding) 0;
   max-width: 90rem;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .hero__title {
-  margin: 0 0 clamp(1rem, 2vw, 1.75rem);
-  line-height: 0.95;
+  margin: 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+  line-height: 0.92;
   letter-spacing: -0.02em;
 }
 
@@ -224,28 +248,37 @@ a {
 .hero__title-line--medium  { font-family: var(--font-bricolage); font-weight: 500; }
 
 .hero__subtitle {
-  margin: 0 auto clamp(2rem, 4vw, 3rem);
-  max-width: 38ch;
+  margin: 0 auto;
+  max-width: 36ch;
   font-family: var(--font-fustat);
   font-weight: 500;
   font-size: var(--text-hero-sub);
   line-height: 1.35;
 }
 
-/* CTA pill */
+/* CTA pill — sobre la montaña, texto centrado sin flecha en reposo */
 .hero__cta {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(5rem, 14vw, 9rem);
+  transform: translateX(-50%);
+  z-index: 25;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
   background: #fff;
   color: var(--color-text);
   border-radius: 999px;
   padding: clamp(0.75rem, 1.2vw, 1rem) clamp(1.75rem, 3vw, 2.5rem);
   font-family: var(--font-fustat);
   font-weight: 600;
-  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
-  transition: transform 0.25s ease;
+  font-size: var(--text-hero-cta);
+}
+
+.hero__cta-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hero__cta-text {
@@ -253,10 +286,13 @@ a {
 }
 
 .hero__cta-arrow {
-  width: clamp(1rem, 1.2vw, 1.25rem);
+  width: 0;
+  height: clamp(1rem, 1.2vw, 1.25rem);
   opacity: 0;
-  transform: translateX(-8px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  margin-left: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: width 0.3s ease, opacity 0.3s ease, margin-left 0.3s ease;
 }
 
 .hero__cta:hover .hero__cta-text,
@@ -266,8 +302,9 @@ a {
 
 .hero__cta:hover .hero__cta-arrow,
 .hero__cta:focus-visible .hero__cta-arrow {
+  width: clamp(1rem, 1.2vw, 1.25rem);
   opacity: 1;
-  transform: translateX(0);
+  margin-left: 0.5rem;
 }
 
 /* ============================================================
@@ -290,12 +327,12 @@ a {
 
 .nosotros__text {
   margin: 0;
-  max-width: 52rem;
+  max-width: 58rem;
   text-align: center;
   font-family: var(--font-fustat);
   font-weight: 500;
   font-size: var(--text-nosotros);
-  line-height: 1.35;
+  line-height: 1.45;
 }
 
 .nosotros__text .word {
@@ -388,26 +425,18 @@ a {
 }
 
 .preparacion__card-num {
-  margin: 0 0 clamp(0.5rem, 1vw, 1rem);
+  margin: 0;
   font-family: var(--font-fustat);
   font-weight: 600;
   font-size: var(--text-card-num);
   line-height: 1;
-  position: relative;
-  padding-bottom: clamp(0.5rem, 1vw, 0.75rem);
 }
 
-/* Línea bajo el número */
-.preparacion__card-num::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: clamp(3rem, 8vw, 5rem);
-  height: 1px;
-  background: var(--color-text);
-  opacity: 0.35;
+.preparacion__card-line {
+  display: block;
+  width: clamp(6rem, 14vw, 10.5rem);
+  height: auto;
+  margin: clamp(0.35rem, 0.8vw, 0.6rem) auto clamp(0.75rem, 1.5vw, 1.25rem);
 }
 
 .preparacion__card-title {
