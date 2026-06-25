@@ -18,7 +18,7 @@
   --section-height: clamp(31.25rem, 69.444vw, 62.5rem);
 
   /* Tipografía fluida: px del diseño → vw a 1440px */
-  --text-hero-title: clamp(2.75rem, 10.278vw, 9.25rem);    /* 148px */
+  --text-hero-title: clamp(2rem, 9.5vw, 9.25rem);        /* 148px — ajustado para 2 líneas */
   --text-hero-sub:   clamp(1.125rem, 2.5vw, 2.25rem);      /* 36px */
   --text-nav:        clamp(0.875rem, 1.667vw, 1.5rem);     /* 24px */
   --text-hero-cta:   clamp(0.875rem, 1.736vw, 1.5625rem);  /* 25px */
@@ -105,8 +105,11 @@ a {
   height: var(--section-height);
   min-height: var(--section-height);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "content"
+    "visual";
 }
 
 /* Header */
@@ -173,15 +176,14 @@ a {
   background: var(--color-text);
 }
 
-/* Capas parallax — ancladas abajo, no suben hasta el título */
+/* Capas parallax — fila inferior del grid, no invade la zona de texto */
 .hero__visual {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: clamp(22rem, 48vw, 34rem);
+  grid-area: visual;
+  position: relative;
+  height: clamp(14rem, 28vw, 20rem);
   z-index: 1;
   pointer-events: none;
+  align-self: end;
 }
 
 .hero__layer {
@@ -217,16 +219,17 @@ a {
   pointer-events: none;
 }
 
-/* Textos en zona superior — por encima de la montaña */
+/* Textos en zona superior — fila superior, sobre el cielo */
 .hero__content {
+  grid-area: content;
   position: relative;
   z-index: 20;
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   text-align: center;
-  padding: clamp(5.5rem, 11vw, 7.5rem) var(--page-padding) 0;
+  padding: clamp(5rem, 10vw, 6.5rem) var(--page-padding) clamp(0.75rem, 1.5vw, 1.25rem);
   max-width: 90rem;
   margin: 0 auto;
   width: 100%;
@@ -242,6 +245,7 @@ a {
   display: block;
   font-size: var(--text-hero-title);
   color: var(--color-text);
+  white-space: nowrap;
 }
 
 .hero__title-line--regular { font-family: var(--font-bricolage); font-weight: 400; }
@@ -249,20 +253,20 @@ a {
 
 .hero__subtitle {
   margin: 0 auto;
-  max-width: 36ch;
+  max-width: min(52rem, 90vw);
   font-family: var(--font-fustat);
   font-weight: 500;
   font-size: var(--text-hero-sub);
   line-height: 1.35;
 }
 
-/* CTA pill — sobre la montaña, texto centrado sin flecha en reposo */
+/* CTA pill — centrado sobre la montaña (misma fila visual) */
 .hero__cta {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(5rem, 14vw, 9rem);
-  transform: translateX(-50%);
+  grid-area: visual;
+  position: relative;
   z-index: 25;
+  justify-self: center;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -273,6 +277,7 @@ a {
   font-family: var(--font-fustat);
   font-weight: 600;
   font-size: var(--text-hero-cta);
+  pointer-events: auto;
 }
 
 .hero__cta-inner {
@@ -327,12 +332,22 @@ a {
 
 .nosotros__text {
   margin: 0;
-  max-width: 58rem;
+  max-width: min(82rem, 94vw);
   text-align: center;
   font-family: var(--font-fustat);
   font-weight: 500;
   font-size: var(--text-nosotros);
   line-height: 1.45;
+}
+
+.nosotros__line {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .nosotros__line {
+    white-space: nowrap;
+  }
 }
 
 .nosotros__text .word {
@@ -353,14 +368,15 @@ a {
   position: sticky;
   top: 0;
   min-height: var(--section-height);
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .preparacion__sticky {
   min-height: var(--section-height);
   display: flex;
   flex-direction: column;
-  padding: clamp(3rem, 6vw, 5rem) 0 clamp(2rem, 4vw, 3rem);
+  padding: clamp(2rem, 4vw, 3rem) 0 clamp(1rem, 2vw, 1.5rem);
 }
 
 .preparacion__header {
@@ -386,28 +402,49 @@ a {
   letter-spacing: -0.02em;
 }
 
-.preparacion__title span { display: block; }
+.preparacion__title span {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .preparacion__title span {
+    white-space: nowrap;
+  }
+}
 
 .preparacion__intro {
   margin: 0;
-  max-width: 42ch;
+  max-width: min(42rem, 58vw);
   font-family: var(--font-fustat);
   font-weight: 500;
   font-size: var(--text-prep-intro);
   line-height: 1.4;
 }
 
+.preparacion__intro-line {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .preparacion__intro-line {
+    white-space: nowrap;
+  }
+}
+
 /* Carrusel */
 .preparacion__carousel-viewport {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: clamp(24rem, 32vw, 28rem);
   display: flex;
   align-items: center;
-  margin-top: clamp(2rem, 4vw, 3.5rem);
-  overflow: hidden;
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 .preparacion__carousel-track {
   display: flex;
+  align-items: flex-start;
   gap: var(--card-gap);
   padding-left: var(--page-padding);
   will-change: transform;
@@ -417,6 +454,9 @@ a {
 .preparacion__card {
   flex: 0 0 calc(100vw - (var(--page-padding) * 2));
   max-width: 42rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   padding: 0 var(--page-padding);
   background: none;
@@ -435,7 +475,10 @@ a {
 .preparacion__card-line {
   display: block;
   width: clamp(6rem, 14vw, 10.5rem);
-  height: auto;
+  height: clamp(2px, 0.35vw, 4px);
+  max-width: none;
+  flex-shrink: 0;
+  object-fit: fill;
   margin: clamp(0.35rem, 0.8vw, 0.6rem) auto clamp(0.75rem, 1.5vw, 1.25rem);
 }
 
@@ -447,9 +490,15 @@ a {
   line-height: 1.1;
 }
 
+@media (min-width: 1024px) {
+  .preparacion__card-title {
+    white-space: nowrap;
+  }
+}
+
 .preparacion__card-desc {
   margin: 0 auto;
-  max-width: 36ch;
+  max-width: min(36rem, 48vw);
   font-family: var(--font-fustat);
   font-weight: 600;
   font-size: var(--text-card-desc);
@@ -493,6 +542,10 @@ a {
 
 /* Mobile: scroll-jacking off → carrusel horizontal manual */
 @media (max-width: 768px) {
+  .hero__title-line {
+    white-space: normal;
+  }
+
   .preparacion-pin {
     height: auto !important;
   }
